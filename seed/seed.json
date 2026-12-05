@@ -23,7 +23,6 @@
 				"search",
 				"seo"
 			],
-			"commentsEnabled": true,
 			"fields": [
 				{
 					"slug": "title",
