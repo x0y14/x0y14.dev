@@ -1,0 +1,110 @@
+---
+import {
+	getEmDashEntry,
+	getSeoMeta,
+	decodeSlug,
+	getSiteSettings,
+} from "emdash";
+import { Image, PortableText } from "emdash/ui";
+import Base from "../../layouts/Base.astro";
+import { resolveBlogSiteIdentity } from "../../utils/site-identity";
+import "../../styles/prose.css";
+
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) return Astro.rewrite("/404");
+
+const { entry: project, error, cacheHint } = await getEmDashEntry(
+	"projects",
+	slug,
+);
+if (error) throw error;
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+if (!project) return Astro.rewrite("/404");
+
+const { siteTitle } = resolveBlogSiteIdentity(await getSiteSettings());
+const seo = getSeoMeta(project, {
+	siteTitle,
+	siteUrl: Astro.url.origin,
+	path: Astro.url.pathname.replace(/\/$/, ""),
+});
+const { title, summary, year, url, repository, featured_image, content } =
+	project.data;
+const stack = (project.data.terms?.stack ?? []).map((t) => t.label);
+---
+
+<Base
+	title={seo.title}
+	pageTitle={seo.ogTitle}
+	description={seo.description ?? summary}
+	canonical={seo.canonical}
+	robots={seo.robots}
+	content={{ collection: "projects", id: project.data.id, slug }}
+>
+	<article class="band page">
+		<div class="frame work-detail">
+			<header class="work-detail__header">
+				<p class="eyebrow">
+					<a href="/work">Work</a>{year && <> / <span {...project.edit.year}>{year}</span></>}
+				</p>
+				<h1 class="work-detail__title" {...project.edit.title}>{title}</h1>
+				{summary && <p class="intro__lead" {...project.edit.summary}>{summary}</p>}
+				{stack.length > 0 && <p class="work-detail__stack">{stack.join(" / ")}</p>}
+				{
+					(url || repository) && (
+						<p class="work-detail__links">
+							{url && <a href={url} class="arrow-link" {...project.edit.url}>Website</a>}
+							{repository && (
+								<a href={repository} class="arrow-link" {...project.edit.repository}>
+									Repository
+								</a>
+							)}
+						</p>
+					)
+				}
+			</header>
+
+			{
+				featured_image && (
+					<div class="work-detail__image" {...project.edit.featured_image}>
+						<Image image={featured_image} sizes="(min-width: 1080px) 1040px, 100vw" priority />
+					</div>
+				)
+			}
+
+			<div class="prose" {...project.edit.content}>
+				<PortableText value={content} />
+			</div>
+		</div>
+	</article>
+</Base>
+
+<style>
+	.page {
+		padding-block: clamp(3rem, 2rem + 4vw, 5.5rem) clamp(4rem, 3rem + 4vw, 7rem);
+	}
+
+	.work-detail {
+		display: grid;
+		gap: var(--spacing-8);
+	}
+
+	.work-detail__title {
+		font-size: var(--font-size-display);
+		line-height: 1.05;
+	}
+
+	.work-detail__stack {
+		font-family: var(--font-mono);
+		color: var(--color-muted);
+	}
+
+	.work-detail__links {
+		display: flex;
+		gap: var(--spacing-6);
+	}
+
+	.work-detail__image :global(img) {
+		width: 100%;
+		height: auto;
+	}
+</style>

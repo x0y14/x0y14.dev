@@ -1,43 +1,38 @@
-# Astro Starter Kit: Minimal
+# x0y14.dev
 
-```sh
-pnpm create astro@latest -- --template minimal
+ポートフォリオとブログを兼ねた個人サイト。[EmDash](https://github.com/emdash-cms/emdash)（Astro ベースの CMS）の Cloudflare 用ブログテンプレートを元に、作品用の `projects` コレクションを追加している。
+
+- ランタイム: Cloudflare Workers（worker 名 `me`）
+- DB: D1（`x0y14-dev`）
+- メディア: R2（`x0y14-dev-media`）
+- 管理画面: `/_emdash/admin`
+
+## コンテンツの種類
+
+| コレクション | 用途 | URL |
+|---|---|---|
+| `projects` | 作品・ポートフォリオ | `/work`, `/work/:slug` |
+| `posts` | ブログ記事 | `/posts`, `/posts/:slug` |
+| `pages` | 固定ページ（About など） | `/pages/:slug` |
+
+スキーマと初期データは `seed/seed.json` にある。DB が空の状態で初回セットアップしたときに適用される。`projects` の `featured` をオンにした作品はトップページに出る。
+
+## ローカル開発
+
+```bash
+pnpm install
+pnpm dev
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+http://localhost:4321/_emdash/admin を開いてセットアップウィザードを完了する（パスキー登録が必要）。開発中にパスキーを省略したい場合は `/_emdash/api/setup/dev-bypass?redirect=/_emdash/admin` を開く。
 
-## 🚀 Project Structure
+## デプロイ
 
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+```bash
+pnpm wrangler login
+pnpm run deploy
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+初回デプロイ時に `wrangler.jsonc` に書いた名前で D1 データベースと R2 バケットが作られる。デプロイ後、本番の `/_emdash/admin` で最初にセットアップを終えた人が管理者になるので、デプロイしたらすぐにセットアップすること。
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `pnpm install`             | Installs dependencies                            |
-| `pnpm dev`             | Starts local dev server at `localhost:4321`      |
-| `pnpm build`           | Build your production site to `./dist/`          |
-| `pnpm preview`         | Preview your build locally, before deploying     |
-| `pnpm astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `pnpm astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+サンドボックス付きプラグインを使う場合は Workers Paid プランにして `wrangler.jsonc` の `worker_loaders` を有効にする。
